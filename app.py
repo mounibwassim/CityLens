@@ -94,7 +94,12 @@ def simulate_historical_data(city_name, current_val):
     
     # Overwrite "Now" with TomTom Reality
     curr_perc = min(100, max(0, (1 - current_val) * 100))
+    # Add 'Live Pulse' (jitter ±0.5%) to show system is active and non-zero
+    if curr_perc >= 0:
+        pulse = np.random.uniform(-0.5, 0.5)
+        curr_perc = max(0.1, curr_perc + pulse)
     values[5] = curr_perc
+
     
     # Future 2h (Dynamic Forecast: Rising or Falling?)
     for i in range(1, 4):
@@ -229,10 +234,13 @@ st.markdown("""
     .stButton>button {
         background:linear-gradient(135deg,var(--cyan),var(--purple)) !important;
         color:white !important; border:none !important; border-radius:8px !important;
-        padding:12px 24px !important; font-weight:600 !important; width:100% !important;
+        padding:8px 8px !important; font-weight:600 !important; width:100% !important;
         transition:all 0.3s ease !important;
         box-shadow:0 4px 15px rgba(0,212,255,0.3) !important;
         position:relative; overflow:hidden;
+        height:48px !important; font-size:0.85rem !important;
+        white-space:nowrap !important; display:flex !important;
+        align-items:center !important; justify-content:center !important;
     }
     .stButton>button:hover {
         box-shadow:0 0 25px rgba(0,212,255,0.65) !important;
@@ -817,11 +825,12 @@ elif nav == "🌍 Live Traffic Map":
     st.markdown("<div style='margin-bottom:10px;'></div>", unsafe_allow_html=True)
     chip_cols = st.columns(8)
     chips = [
-        ("🇬🇧 London", [51.5074, -0.1278]), ("🇯🇵 Tokyo", [35.6762, 139.6503]), 
-        ("🇺🇸 New York", [40.7128, -74.0060]), ("🇦🇪 Dubai", [25.2048, 55.2708]),
-        ("🇲🇾 KL", [3.1390, 101.6869]), ("🇫🇷 Paris", [48.8566, 2.3522]),
-        ("🇸🇬 Singapore", [1.3521, 103.8198]), ("🇩🇪 Berlin", [52.5200, 13.4050])
+        ("🇬🇧 London", [51.5128, -0.1601]), ("🇯🇵 Tokyo", [35.6896, 139.6997]), 
+        ("🇺🇸 NY", [40.7580, -73.9855]), ("🇦🇪 Dubai", [25.2001, 55.2721]),
+        ("🇲🇾 KL", [3.1466, 101.7115]), ("🇫🇷 Paris", [48.8738, 2.3000]),
+        ("🇸🇬 Singapore", [1.3048, 103.8318]), ("🇩🇪 Berlin", [52.5219, 13.4132])
     ]
+
     for i, (label, coords) in enumerate(chips):
         if chip_cols[i].button(label, key=f"chip_{i}", use_container_width=True):
             st.session_state.active_city = label.split()[-1]

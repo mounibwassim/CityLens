@@ -13,6 +13,18 @@
 
 ---
 
+## 🔍 Dashboard Technical Directory
+
+| Dashboard | Description |
+|---|---|
+| **🏠 Smart City Hub** | The central command center providing a high-level system overview, real-time status pulses, and quick navigation modules. |
+| **🌍 Live Traffic Map** | Real-world urban intelligence dashboard. Features TomTom API integration, incident tracking, and dual-city comparison benchmarks. |
+| **🔮 Live Predictor** | AI inference engine. Uses the trained Random Forest model to predict congestion levels based on vehicle counts, rain, and occupancy. |
+| **📊 Analytics** | Deep-dive exploration. Interactive Plotly visuals for all 3 major traffic datasets (US Accidents, Smart Mobility, City Flow). |
+| **📈 Performance** | Model evaluation studio. Displays accuracy scores, confusion matrices, and feature importance rankings for the ML ensemble. |
+
+---
+
 ## 📌 Overview
 
 **CityLens Traffic AI** predicts urban traffic congestion levels — **Low / Medium / High** — using 5 classical machine learning models trained on 3 real-world datasets sourced from Kaggle.
