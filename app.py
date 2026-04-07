@@ -206,10 +206,13 @@ st.markdown("""
     .metric-card:hover { transform:scale(1.05); box-shadow:0 0 30px rgba(0,212,255,0.2); }
     .metric-card:hover .metric-value { text-shadow:0 0 20px currentColor; }
     .metric-value {
-        font-size:2.1rem; font-weight:800; color:var(--cyan);
+        font-size:1.6rem; font-weight:800; color:var(--cyan);
         margin:0; line-height:1.2; text-shadow:0 0 10px rgba(0,212,255,0.3);
         transition:text-shadow 0.3s; white-space:nowrap;
+        background:none !important; -webkit-background-clip:initial !important;
+        -webkit-text-fill-color:initial !important;
     }
+
     .metric-label { font-size:0.9rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:5px; }
 
     /* ── Prediction badges + pulse animations ── */
