@@ -30,6 +30,7 @@ The system includes:
 | Feature | Description |
 |---|---|
 | 🔮 Live Predictor | Input road conditions and get instant ML-powered severity classification |
+| 🌍 Live Traffic Map | Global interactive map with real-time TomTom traffic flow layers |
 | 📊 Analytics Dashboard | Deep visual analysis with Plotly charts for all 3 datasets |
 | 🏆 Model Performance | Compare all 5 models with real accuracy, F1, AUC-ROC metrics |
 | 🎨 Premium UI | Dark theme, animated cards, gradient hero, glassmorphism design |
@@ -63,8 +64,8 @@ The system includes:
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/mounibwassim/CityLens-Traffic-AI.git
-cd CityLens-Traffic-AI
+git clone https://github.com/mounibwassim/CityLens.git
+cd CityLens
 
 # 2. Install dependencies
 pip install -r requirements.txt

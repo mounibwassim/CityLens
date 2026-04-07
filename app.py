@@ -3,9 +3,16 @@ import pandas as pd
 import numpy as np
 import joblib
 import os
+import requests
+import folium
+from streamlit_folium import st_folium
+from geopy.geocoders import Nominatim
 import plotly.express as px
 import plotly.graph_objects as go
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix, classification_report
+
+# TomTom API Key
+TOMTOM_API_KEY = "8NGWwIXxLfHUT5vwsLdjtjZmlP4qCaIP"
 
 # ====================
 # CONFIGURATION
@@ -471,6 +478,17 @@ def page_header(title, subtitle):
     st.markdown(f"<h1>{title}</h1>", unsafe_allow_html=True)
     st.markdown(f"<p style='font-size:1.1rem; margin-bottom: 30px;'>{subtitle}</p>", unsafe_allow_html=True)
 
+@st.cache_data
+def get_city_coords(city_name):
+    try:
+        geolocator = Nominatim(user_agent="citylens_traffic_ai")
+        location = geolocator.geocode(city_name)
+        if location:
+            return location.latitude, location.longitude
+        return None, None
+    except:
+        return None, None
+
 # ====================
 # SIDEBAR
 # ====================
@@ -484,6 +502,7 @@ st.sidebar.markdown("""
 
 nav = st.sidebar.radio("", [
     "🏠 Home Dashboard", 
+    "🌍 Live Traffic Map",
     "🔮 Live Predictor", 
     "📊 Analytics & Charts", 
     "🏆 Model Performance", 

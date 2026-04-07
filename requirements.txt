@@ -8,3 +8,7 @@ matplotlib
 seaborn
 numpy
 plotly
+folium
+streamlit-folium
+geopy
+requests
