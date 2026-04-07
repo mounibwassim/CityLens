@@ -874,19 +874,79 @@ elif nav == "🌍 Live Traffic Map":
             m2 = folium.Map(location=st.session_state.city2_center, zoom_start=12, tiles="cartodbpositron")
             folium.TileLayer(
                 tiles=f"https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{{z}}/{{x}}/{{y}}.png?key={TOMTOM_API_KEY}",
-            st.markdown("""
-            <div class='glass-card' style='padding:15px;'>
-                <p style='color:var(--red); font-weight:700; margin:0;'>🔴 Intersection A-12</p>
-                <p style='font-size:0.8rem; margin-bottom:10px;'>High volume merging</p>
-                <p style='color:var(--orange); font-weight:700; margin:0;'>🟠 Central Bridge</p>
-                <p style='font-size:0.8rem; margin-bottom:10px;'>Lane narrowing ahead</p>
-                <p style='color:var(--green); font-weight:700; margin:0;'>🟢 East Highway</p>
-                <p style='font-size:0.8rem;'>Smooth flow detected</p>
-            </div>
-            """, unsafe_allow_html=True)
+                attr="TomTom", name="Live Traffic", overlay=True, opacity=0.8
+            ).add_to(m2)
+            st_folium(m2, height=430, use_container_width=True, key="compare_map")
+        else:
+            st.markdown("### 🚦 Active Incidents")
+            st.session_state.show_incidents = st.checkbox("Show Incident Layer", value=st.session_state.show_incidents)
+            st.markdown("<div style='height:400px; overflow-y:auto; padding-right:5px;'>", unsafe_allow_html=True)
+            inc_list = get_incidents(main_lat, main_lon)
+            if not inc_list:
+                st.info("No major incidents reported.")
+            for inc in inc_list[:8]:
+                sev = "🔴" if inc.get('severity') == 4 else "🟠" if inc.get('severity') == 3 else "🟡"
+                st.markdown(f"""
+                <div class='glass-card' style='padding:12px; margin-bottom:10px; border-left:3px solid {status_color};'>
+                    <p style='margin:0; font-weight:700; color:white;'>{sev} {inc['d']}</p>
+                    <p style='margin:5px 0 0 0; font-size:0.8rem; color:var(--text-muted);'>Delay: +{inc['dl']}s • {inc['t']}</p>
+                </div>
+                """, unsafe_allow_html=True)
+            st.markdown("</div>", unsafe_allow_html=True)
 
-    else:
-        st.error(f"Could not find coordinates for '{active_city}'. Try searching another city.")
+    # ── METRICS ROW ──
+    st.markdown("<br>", unsafe_allow_html=True)
+    m1, m2, m3, m4, m5, m6 = st.columns(6)
+    m1.markdown(f"<div class='metric-card'><p class='metric-label'>🚗 Speed</p><h2 class='metric-value'>{sim_speed}</h2><p style='margin:0;'>km/h</p></div>", unsafe_allow_html=True)
+    m2.markdown(f"<div class='metric-card'><p class='metric-label'>🏎️ Normal</p><h2 class='metric-value'>{sim_free}</h2><p style='margin:0;'>km/h</p></div>", unsafe_allow_html=True)
+    loss_pct = (1 - ratio) * 100
+    m3.markdown(f"<div class='metric-card'><p class='metric-label'>📉 Loss</p><h2 class='metric-value' style='color:var(--orange);'>{loss_pct:.0f}%</h2></div>", unsafe_allow_html=True)
+    m4.markdown(f"<div class='metric-card'><p class='metric-label'>🚦 Status</p><h2 class='metric-value' style='color:{status_color};'>{status_label}</h2></div>", unsafe_allow_html=True)
+    m5.markdown(f"<div class='metric-card'><p class='metric-label'>⏱️ Delay</p><h2 class='metric-value' style='color:var(--cyan);'>+{max(0, delay_sec//60)}m</h2></div>", unsafe_allow_html=True)
+    m6.markdown(f"<div class='metric-card'><p class='metric-label'>🛣️ Roads</p><h2 class='metric-value'>1.2k</h2></div>", unsafe_allow_html=True)
+
+    # ── ANALYTICS ──
+    st.markdown("<br>", unsafe_allow_html=True)
+    chart1, chart2 = st.columns([1, 2])
+    with chart1:
+        st.markdown("<div class='glass-card' style='height:450px;'><h3>Congestion Breakdown</h3>", unsafe_allow_html=True)
+        breakdown = pd.DataFrame({'Cat': ['Green', 'Orange', 'Red'], 'Val': [max(10, 100-loss_pct*1.5), min(30, loss_pct), min(60, max(0, loss_pct-20))]})
+        fig_d = px.pie(breakdown, values='Val', names='Cat', hole=0.6, color='Cat', color_discrete_map={'Green': '#00FF88', 'Orange': '#FF8C00', 'Red': '#FF3B3B'})
+        fig_d.update_layout(margin=dict(t=0,b=0,l=0,r=0), showlegend=False, paper_bgcolor='rgba(0,0,0,0)')
+        st.plotly_chart(fig_d, use_container_width=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+    
+    with chart2:
+        st.markdown("<div class='glass-card' style='height:450px;'><h3>Traffic Timeline (Past & Future)</h3>", unsafe_allow_html=True)
+        t_labels, t_vals = simulate_historical_data(st.session_state.active_city, ratio)
+        fig_t = go.Figure()
+        fig_t.add_trace(go.Scatter(x=t_labels[:6], y=t_vals[:6], mode='lines+markers', name='History', line=dict(color='#00D4FF', width=3), fill='tozeroy', fillcolor='rgba(0,212,255,0.1)'))
+        fig_t.add_trace(go.Scatter(x=t_labels[5:], y=t_vals[5:], mode='lines', name='Forecast', line=dict(color='#7B2FFF', width=3, dash='dash')))
+        fig_t.add_vline(x=t_labels[5], line_width=2, line_dash="dash", line_color="white")
+        fig_t.add_annotation(x=t_labels[5], y=95, text="NOW", showarrow=False, font=dict(color="white"))
+        fig_t.update_layout(margin=dict(t=20,b=20,l=20,r=20), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', xaxis=dict(showgrid=False), yaxis=dict(title="Congestion %", range=[0, 100]), legend=dict(orientation="h", y=1.1, x=1))
+        st.plotly_chart(fig_t, use_container_width=True)
+        st.markdown("<p style='font-size:0.8rem; color:var(--text-muted); font-style:italic; text-align:center;'>📊 Historical trend is simulated based on real-time anchor data and urban traffic patterns. Live current data powered by TomTom API.</p>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    # ── AI INSIGHT ──
+    ai_text, ai_tips = get_ai_insight(st.session_state.active_city, sim_speed, sim_free, delay_sec, status_label)
+    st.markdown(f"""
+    <div class='glass-card' style='border:2px solid var(--purple); background:rgba(123, 47, 255, 0.05);'>
+        <h3 style='margin:0; background:none; -webkit-text-fill-color:var(--purple);'>🤖 CityLens AI Analysis — {st.session_state.active_city}</h3>
+        <p style='color:white; font-size:1.1rem; margin-top:15px;'>{ai_text}</p>
+        <div style='display:flex; gap:20px; margin-top:20px;'>
+            <div style='background:rgba(123, 47, 255, 0.1); padding:15px; border-radius:10px; flex:1;'>
+                <p style='color:var(--purple); font-weight:700; margin:0;'>💡 TIP 1</p>
+                <p style='margin:5px 0 0 0; color:var(--text-main);'>{ai_tips[0]}</p>
+            </div>
+            <div style='background:rgba(123, 47, 255, 0.1); padding:15px; border-radius:10px; flex:1;'>
+                <p style='color:var(--purple); font-weight:700; margin:0;'>💡 TIP 2</p>
+                <p style='margin:5px 0 0 0; color:var(--text-main);'>{ai_tips[1]}</p>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 # ====================
 # PAGE 3: LIVE PREDICTOR
