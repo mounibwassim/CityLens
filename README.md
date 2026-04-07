@@ -30,8 +30,10 @@ The system includes:
 | Feature | Description |
 |---|---|
 | 🔮 Live Predictor | Input road conditions and get instant ML-powered severity classification |
-| 🌍 Live Traffic Map | Global interactive map with real-time TomTom traffic flow layers |
+| 🌍 Live Traffic Map | **ULTIMATE UPGRADE**: Real-time TomTom flow & incidents, dual-city comparison, and geolocation |
 | 📊 Analytics Dashboard | Deep visual analysis with Plotly charts for all 3 datasets |
+| 📈 Traffic Timeline | High-fidelity Past/Future timeline with "NOW" anchor and ML forecasts |
+| 🤖 AI Insight Card | Smart tactical analysis and driver recommendations generated from live road metrics |
 | 🏆 Model Performance | Compare all 5 models with real accuracy, F1, AUC-ROC metrics |
 | 🎨 Premium UI | Dark theme, animated cards, gradient hero, glassmorphism design |
 | 🧠 5 ML Models | All trained, saved, and evaluated against real test data |
