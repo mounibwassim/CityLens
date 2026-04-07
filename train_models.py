@@ -58,7 +58,7 @@ def train_smart_mobility_model():
         'Logistic Regression': LogisticRegression(max_iter=1000, solver='lbfgs'),
         'Decision Tree': DecisionTreeClassifier(max_depth=10, random_state=42),
         'SVM': LinearSVC(max_iter=10000, random_state=42),
-        'XGBoost': xgb.XGBClassifier(n_estimators=100, max_depth=10, random_state=42, use_label_encoder=False, eval_metric='mlogloss')
+        'XGBoost': xgb.XGBClassifier(n_estimators=100, max_depth=10, random_state=42, eval_metric='mlogloss', verbosity=0)
     }
     
     for name, model in models.items():
@@ -110,7 +110,7 @@ def train_traffic_prediction_model():
         'Logistic Regression': LogisticRegression(max_iter=1000, solver='lbfgs'),
         'Decision Tree': DecisionTreeClassifier(max_depth=10, random_state=42),
         'SVM': LinearSVC(max_iter=10000, random_state=42),
-        'XGBoost': xgb.XGBClassifier(n_estimators=100, max_depth=10, random_state=42, use_label_encoder=False, eval_metric='mlogloss')
+        'XGBoost': xgb.XGBClassifier(n_estimators=100, max_depth=10, random_state=42, eval_metric='mlogloss', verbosity=0)
     }
     
     for name, model in models.items():

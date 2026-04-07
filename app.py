@@ -372,6 +372,66 @@ PLT_COLORS = ['#00D4FF', '#7B2FFF', '#00FF88', '#FF8C00', '#FF3B3B']
 PLT_SEQ_CYAN_PURPLE = ['#00D4FF', '#1DB8F5', '#3A9BEB', '#577FE1', '#7462D7', '#7B2FFF']
 
 # ====================
+# AUTO-TRAINING LOGIC
+# ====================
+def models_are_ready():
+    """Check if all required model files exist."""
+    required = [
+        'models/random_forest_ds2.joblib', 'models/random_forest_ds3.joblib',
+        'models/test_data_ds2.joblib', 'models/test_data_ds3.joblib',
+        'models/full_data_ds2.joblib', 'models/full_data_ds3.joblib',
+    ]
+    return all(os.path.exists(f) for f in required)
+
+def run_training_with_ui():
+    """Show a styled training UI and run the full pipeline."""
+    from train_models import train_smart_mobility_model, train_traffic_prediction_model
+
+    st.markdown("""
+    <div style='background:linear-gradient(135deg,rgba(0,212,255,0.1),rgba(123,47,255,0.1));
+                border:1px solid rgba(0,212,255,0.3); border-radius:16px;
+                padding:40px; text-align:center; margin-bottom:30px;'>
+        <h1>🚦 CityLens Traffic AI</h1>
+        <h3 style='color:white; font-weight:400; background:none; -webkit-text-fill-color:white;'>
+            First-time Setup: Training AI Models</h3>
+        <p style='font-size:1rem; color:#94A3B8;'>
+            Downloading datasets from Kaggle and training 5 ML models.<br>
+            This happens only <strong style='color:#00D4FF;'>once</strong> — subsequent loads are instant.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    steps = [
+        ("📥 Downloading Smart Mobility Dataset & Training 5 Models...", train_smart_mobility_model),
+        ("📥 Downloading City Traffic Dataset & Training 5 Models...",  train_traffic_prediction_model),
+    ]
+
+    progress_bar = st.progress(0)
+    status_box   = st.empty()
+    os.makedirs('models', exist_ok=True)
+
+    for i, (label, fn) in enumerate(steps):
+        status_box.markdown(f"""
+        <div class='glass-card' style='text-align:center;'>
+            <p style='font-size:1.1rem; color:var(--cyan);'>⚙️ {label}</p>
+        </div>""", unsafe_allow_html=True)
+        fn()
+        progress_bar.progress((i + 1) / len(steps))
+
+    status_box.markdown("""
+    <div class='glass-card' style='border-color:var(--green); text-align:center;'>
+        <p style='font-size:1.2rem; color:var(--green); font-weight:700;'>
+            ✅ All models trained successfully! Reloading dashboard…
+        </p>
+    </div>""", unsafe_allow_html=True)
+    st.rerun()
+
+# Auto-train on first launch if models are missing
+if not models_are_ready():
+    run_training_with_ui()
+    st.stop()
+
+# ====================
 # SESSION / DATA LOAD
 # ====================
 @st.cache_resource
@@ -381,21 +441,17 @@ def load_all_assets():
         return None
     try:
         data = {}
-        # Load Dataset 2 test data and full df
-        data['ds2_test'] = joblib.load(f'{models_dir}/test_data_ds2.joblib')
-        data['ds2_df'] = joblib.load(f'{models_dir}/full_data_ds2.joblib')
-        data['ds2_scaler'] = joblib.load(f'{models_dir}/scaler_ds2.joblib')
-        data['ds2_oe'] = joblib.load(f'{models_dir}/oe_ds2.joblib')
+        data['ds2_test']     = joblib.load(f'{models_dir}/test_data_ds2.joblib')
+        data['ds2_df']       = joblib.load(f'{models_dir}/full_data_ds2.joblib')
+        data['ds2_scaler']   = joblib.load(f'{models_dir}/scaler_ds2.joblib')
+        data['ds2_oe']       = joblib.load(f'{models_dir}/oe_ds2.joblib')
         data['ds2_features'] = joblib.load(f'{models_dir}/feature_columns_ds2.joblib')
-        
-        # Load Dataset 3 test data and full df
-        data['ds3_test'] = joblib.load(f'{models_dir}/test_data_ds3.joblib')
-        data['ds3_df'] = joblib.load(f'{models_dir}/full_data_ds3.joblib')
-        data['ds3_scaler'] = joblib.load(f'{models_dir}/scaler_ds3.joblib')
-        data['ds3_oe'] = joblib.load(f'{models_dir}/oe_ds3.joblib')
+        data['ds3_test']     = joblib.load(f'{models_dir}/test_data_ds3.joblib')
+        data['ds3_df']       = joblib.load(f'{models_dir}/full_data_ds3.joblib')
+        data['ds3_scaler']   = joblib.load(f'{models_dir}/scaler_ds3.joblib')
+        data['ds3_oe']       = joblib.load(f'{models_dir}/oe_ds3.joblib')
         data['ds3_features'] = joblib.load(f'{models_dir}/feature_columns_ds3.joblib')
-        
-        # Models
+
         model_types = ['random_forest', 'logistic_regression', 'decision_tree', 'svm', 'xgboost']
         for mt in model_types:
             try:

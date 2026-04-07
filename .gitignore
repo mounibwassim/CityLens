@@ -10,8 +10,9 @@ env/
 venv/
 .venv/
 
-# Trained models (too large for GitHub — regenerated via train_models.py)
+# Trained models (too large for GitHub — regenerated automatically on first app load)
 models/*.joblib
+!models/.gitkeep
 
 # Raw data (downloaded via kagglehub at runtime)
 data/*.csv
