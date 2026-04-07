@@ -509,11 +509,20 @@ else:
 # ====================
 if nav == "🏠 Home Dashboard":
     st.markdown("""
-    <div style="background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(123,47,255,0.1)); border: 1px solid rgba(0,212,255,0.2); padding: 30px; border-radius: 16px; margin-bottom: 30px; position:relative; overflow:hidden;">
-        <div style="position: absolute; right: -50px; top: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(123,47,255,0.2) 0%, transparent 70%); border-radius:50%;"></div>
-        <h1 style="font-size: 3rem; margin-bottom: 10px;">CityLens Traffic AI</h1>
-        <h3 style="color: white; font-weight: 500 !important; font-size: 1.5rem; margin-bottom: 5px; background: none; -webkit-text-fill-color: white;">Intelligent Urban Congestion Prediction System</h3>
-        <p style="color: var(--cyan); font-weight: 600; font-size: 1rem; letter-spacing: 1px;">Powered by Machine Learning • 3 Real-World Datasets</p>
+    <div class="hero-banner">
+        <div class="particle" style="left:10%; animation-duration:4s; animation-delay:0s;"></div>
+        <div class="particle" style="left:30%; animation-duration:6s; animation-delay:1s;"></div>
+        <div class="particle" style="left:50%; animation-duration:5s; animation-delay:0.5s;"></div>
+        <div class="particle" style="left:70%; animation-duration:7s; animation-delay:2s;"></div>
+        <div class="particle" style="left:90%; animation-duration:4s; animation-delay:1.5s;"></div>
+        <h1 class="typewriter" style="font-size: 3.5rem;">CityLens Traffic AI</h1>
+        <div class="title-underline"></div>
+        <h3 style="color: white; font-weight: 500 !important; font-size: 1.6rem; margin-top: 15px; background: none; -webkit-text-fill-color: white; animation: fadeSlide 0.8s ease 2.7s both;">
+            Intelligent Urban Congestion Prediction System
+        </h3>
+        <p style="color: var(--cyan); font-weight: 600; font-size: 1rem; letter-spacing: 1px; animation: fadeSlide 0.8s ease 3s both;">
+            Powered by Machine Learning • 3 Real-World Datasets
+        </p>
     </div>
     """, unsafe_allow_html=True)
     if os.path.exists('assets/smart_city_home.png'):
@@ -536,6 +545,29 @@ if nav == "🏠 Home Dashboard":
         st.markdown("<div class='metric-card'><p style='font-size:30px;margin:0;'>📁</p><h2 class='metric-value'>3</h2><p class='metric-label'>Datasets Used</p></div>", unsafe_allow_html=True)
     with col4:
         st.markdown("<div class='metric-card'><p style='font-size:30px;margin:0;'>🎯</p><h2 class='metric-value'>99.8%</h2><p class='metric-label'>Best Accuracy</p></div>", unsafe_allow_html=True)
+    
+    # Simple JS for count-up injection
+    st.markdown("""
+    <script>
+    const counters = document.querySelectorAll('.metric-value');
+    counters.forEach(counter => {
+        const target = parseFloat(counter.innerText.replace(/,/g, ''));
+        const suffix = counter.innerText.includes('%') ? '%' : '';
+        let count = 0;
+        const update = () => {
+            const increment = target / 50;
+            if(count < target) {
+                count += increment;
+                counter.innerText = (suffix ? count.toFixed(1) : Math.ceil(count).toLocaleString()) + suffix;
+                setTimeout(update, 20);
+            } else {
+                counter.innerText = (suffix ? target.toFixed(1) : target.toLocaleString()) + suffix;
+            }
+        }
+        update();
+    });
+    </script>
+    """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
     colA, colB = st.columns(2)
@@ -1131,7 +1163,7 @@ elif nav == "ℹ️ About":
     # Footer
     st.markdown("""
     <div style="text-align:center; margin-top: 60px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-        <p style="margin:0; font-size: 1.1rem;">Built with ❤️ for Smart City Innovation</p>
+        <p style="margin:0; font-size: 1.1rem; color:white;">Built with ❤️ for <span class="shimmer-text" style="font-weight:700;">Smart City Innovation</span></p>
         <p style="margin:5px 0 0 0; color:var(--text-muted);">CityLens Traffic AI © 2026</p>
     </div>
     """, unsafe_allow_html=True)
