@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py[cod]
+.Python
+env/
+.env
+venv/
+.venv/
+
+# Trained models (too large for GitHub — regenerated via train_models.py)
+models/*.joblib
+
+# Raw data (downloaded via kagglehub at runtime)
+data/*.csv
+*.csv
+
+# Scratch notebooks
+notebook2.py
+notebook3.py
+
+# IDE / OS
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+# Streamlit
+.streamlit/secrets.toml
