@@ -71,46 +71,50 @@ def get_congestion_ratio(flow_data):
 
 def get_congestion_status(ratio):
     if ratio > 0.8: return "LOW", "var(--green)"
-    if ratio > 0.5: return "MEDIUM", "var(--orange)"
+    if ratio > 0.5: return "MEDIUM", "var(--yellow)"
     return "HIGH", "var(--red)"
 
+
 def simulate_historical_data(city_name, current_val):
-    """High-fidelity historical simulation based on time-of-day rush hours."""
+    """Honest historical simulation and dynamic future forecasting."""
     now = datetime.now()
-    times = []
-    values = []
+    times, values = [], []
     
-    # Simulate past 5h
+    # Past 5h (Historical anchor)
     for i in range(5, -1, -1):
         t = now - timedelta(hours=i)
         times.append(t.strftime("%H:%M"))
-        
-        # Rush hour logic: 7AM-9AM, 5PM-7PM (Max congestion)
         h = t.hour
-        base = 20 # Off-peak base %
-        if 7 <= h <= 9 or 17 <= h <= 19: base = 75
-        elif 11 <= h <= 14: base = 45
+        base = 15
+        if 7 <= h <= 9 or 17 <= h <= 19: base = 70
+        elif 11 <= h <= 14: base = 40
         elif 22 <= h or h <= 5: base = 5
-        
-        # Add some noise based on city identity
         h_val = int(hashlib.md5(city_name.encode()).hexdigest(), 16) % 15
         values.append(min(98, max(2, base + h_val)))
     
-    # Overwrite "Now" (index 5) with actual data mapped to %
-    # ratio of 1.0 = 0% congestion, ratio 0.2 = 100% congestion
+    # Overwrite "Now" with TomTom Reality
     curr_perc = min(100, max(0, (1 - current_val) * 100))
     values[5] = curr_perc
     
-    # Simulate future 2h (decay/rise based on time)
+    # Future 2h (Dynamic Forecast: Rising or Falling?)
     for i in range(1, 4):
         t = now + timedelta(hours=i)
         times.append(t.strftime("%H:%M"))
-        h = t.hour
-        base = 20
-        if 7 <= h <= 9 or 17 <= h <= 19: base = 75
-        values.append(min(98, max(2, base + (i * 5))))
+        h, prev_val = t.hour, values[-1]
+        
+        # Determine trend
+        is_heading_peak = (7 <= h <= 8) or (17 <= h <= 18)
+        is_leaving_peak = (9 <= h <= 10) or (19 <= h <= 20)
+        
+        if is_heading_peak: trend = 15 # Congestion rising
+        elif is_leaving_peak: trend = -15 # Congestion clearing
+        else: trend = np.random.uniform(-5, 5) # Fluctuating
+        
+        new_val = prev_val + trend + np.random.uniform(-3, 3)
+        values.append(min(98, max(5, new_val)))
         
     return times, values
+
 
 def get_ai_insight(city, speed, free, delay, status):
     """Dynamic CityLens AI Insight based on live metrics."""
@@ -140,7 +144,7 @@ st.markdown("""
     :root {
         --bg-dark: #0A0F1E; --card-bg: rgba(16,24,43,0.7);
         --cyan: #00D4FF; --purple: #7B2FFF; --green: #00FF88;
-        --orange: #FF8C00; --red: #FF3B3B;
+        --yellow: #FFD700; --red: #FF3B3B;
         --text-main: #E2E8F0; --text-muted: #94A3B8;
     }
 
@@ -202,20 +206,20 @@ st.markdown("""
     .metric-card:hover { transform:scale(1.05); box-shadow:0 0 30px rgba(0,212,255,0.2); }
     .metric-card:hover .metric-value { text-shadow:0 0 20px currentColor; }
     .metric-value {
-        font-size:2.5rem; font-weight:800; color:var(--cyan);
+        font-size:2.1rem; font-weight:800; color:var(--cyan);
         margin:0; line-height:1.2; text-shadow:0 0 10px rgba(0,212,255,0.3);
-        transition:text-shadow 0.3s;
+        transition:text-shadow 0.3s; white-space:nowrap;
     }
     .metric-label { font-size:0.9rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:5px; }
 
     /* ── Prediction badges + pulse animations ── */
     .badge-low  { background:rgba(0,255,136,0.08); border:2px solid var(--green); color:var(--green); padding:30px; border-radius:16px; text-align:center; animation:pulseGreen 2s infinite; }
-    .badge-med  { background:rgba(255,140,0,0.08);  border:2px solid var(--orange); color:var(--orange); padding:30px; border-radius:16px; text-align:center; animation:pulseOrange 2s infinite; }
+    .badge-med  { background:rgba(255,215,0,0.08);  border:2px solid var(--yellow); color:var(--yellow); padding:30px; border-radius:16px; text-align:center; animation:pulseYellow 2s infinite; }
     .badge-high { background:rgba(255,59,59,0.08);  border:2px solid var(--red); color:var(--red); padding:30px; border-radius:16px; text-align:center; animation:pulseRed 2s infinite; }
     .badge-text { font-size:2.5rem; font-weight:800; letter-spacing:2px; animation:badgePop 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
     @keyframes badgePop { from{transform:scale(0);opacity:0;} 80%{transform:scale(1.1);} to{transform:scale(1);opacity:1;} }
     @keyframes pulseGreen  { 0%,100%{box-shadow:0 0 18px rgba(0,255,136,0.2);} 50%{box-shadow:0 0 40px rgba(0,255,136,0.55);} }
-    @keyframes pulseOrange { 0%,100%{box-shadow:0 0 18px rgba(255,140,0,0.2);}  50%{box-shadow:0 0 40px rgba(255,140,0,0.55);} }
+    @keyframes pulseYellow { 0%,100%{box-shadow:0 0 18px rgba(255,215,0,0.2);}  50%{box-shadow:0 0 40px rgba(255,215,0,0.55);} }
     @keyframes pulseRed    { 0%,100%{box-shadow:0 0 18px rgba(255,59,59,0.2);}  50%{box-shadow:0 0 40px rgba(255,59,59,0.55);} }
 
     /* ── Buttons – gradient + hover glow + scale ── */
