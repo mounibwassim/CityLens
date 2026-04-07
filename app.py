@@ -795,9 +795,9 @@ elif nav == "🌍 Live Traffic Map":
         st.session_state.is_compare = compare_mode
 
     # ── SEARCH & CHIPS ──
-    search_col1, search_col2, search_col3 = st.columns([3, 1, 1])
+    search_col1, search_col2 = st.columns([4, 1])
     with search_col1:
-        city_input = st.text_input("Search City", value="", placeholder="Enter city name...", label_visibility="collapsed")
+        city_input = st.text_input("Search City", value="", placeholder="Enter city name (e.g. London, Dubai)...", label_visibility="collapsed")
     with search_col2:
         if st.button("🔍 Search", use_container_width=True) or (city_input and city_input != st.session_state.active_city):
              res_lat, res_lon = get_city_coords(city_input if city_input else st.session_state.active_city)
@@ -805,12 +805,6 @@ elif nav == "🌍 Live Traffic Map":
                  st.session_state.active_city = city_input if city_input else st.session_state.active_city
                  st.session_state.map_center = [res_lat, res_lon]
                  st.rerun()
-    with search_col3:
-        if st.button("📍 Use My Location", use_container_width=True):
-            st.toast("Fetching browser location...", icon="📍")
-            st.session_state.active_city = "New York"
-            st.session_state.map_center = [40.7128, -74.0060]
-            st.rerun()
 
     # City Chips Row
     st.markdown("<div style='margin-bottom:10px;'></div>", unsafe_allow_html=True)
@@ -887,7 +881,7 @@ elif nav == "🌍 Live Traffic Map":
             for inc in inc_list[:8]:
                 sev = "🔴" if inc.get('severity') == 4 else "🟠" if inc.get('severity') == 3 else "🟡"
                 st.markdown(f"""
-                <div class='glass-card' style='padding:12px; margin-bottom:10px; border-left:3px solid {status_color};'>
+                <div class='glass-card' style='padding:12px; margin-bottom:10px; border-left:3px solid {status_color}; text-align:left;'>
                     <p style='margin:0; font-weight:700; color:white;'>{sev} {inc['d']}</p>
                     <p style='margin:5px 0 0 0; font-size:0.8rem; color:var(--text-muted);'>Delay: +{inc['dl']}s • {inc['t']}</p>
                 </div>
@@ -905,19 +899,19 @@ elif nav == "🌍 Live Traffic Map":
     m5.markdown(f"<div class='metric-card'><p class='metric-label'>⏱️ Delay</p><h2 class='metric-value' style='color:var(--cyan);'>+{max(0, delay_sec//60)}m</h2></div>", unsafe_allow_html=True)
     m6.markdown(f"<div class='metric-card'><p class='metric-label'>🛣️ Roads</p><h2 class='metric-value'>1.2k</h2></div>", unsafe_allow_html=True)
 
-    # ── ANALYTICS ──
+    # ── ANALYTICS (Charts Fixed: Separation from HTML Divs) ──
     st.markdown("<br>", unsafe_allow_html=True)
     chart1, chart2 = st.columns([1, 2])
+    
     with chart1:
-        st.markdown("<div class='glass-card' style='height:450px;'><h3>Congestion Breakdown</h3>", unsafe_allow_html=True)
+        st.markdown("<div class='glass-card'><h3>Congestion Breakdown</h3></div>", unsafe_allow_html=True)
         breakdown = pd.DataFrame({'Cat': ['Green', 'Orange', 'Red'], 'Val': [max(10, 100-loss_pct*1.5), min(30, loss_pct), min(60, max(0, loss_pct-20))]})
         fig_d = px.pie(breakdown, values='Val', names='Cat', hole=0.6, color='Cat', color_discrete_map={'Green': '#00FF88', 'Orange': '#FF8C00', 'Red': '#FF3B3B'})
-        fig_d.update_layout(margin=dict(t=0,b=0,l=0,r=0), showlegend=False, paper_bgcolor='rgba(0,0,0,0)')
+        fig_d.update_layout(margin=dict(t=10,b=10,l=10,r=10), showlegend=False, paper_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_d, use_container_width=True)
-        st.markdown("</div>", unsafe_allow_html=True)
     
     with chart2:
-        st.markdown("<div class='glass-card' style='height:450px;'><h3>Traffic Timeline (Past & Future)</h3>", unsafe_allow_html=True)
+        st.markdown("<div class='glass-card'><h3>Traffic Timeline (Past & Future)</h3></div>", unsafe_allow_html=True)
         t_labels, t_vals = simulate_historical_data(st.session_state.active_city, ratio)
         fig_t = go.Figure()
         fig_t.add_trace(go.Scatter(x=t_labels[:6], y=t_vals[:6], mode='lines+markers', name='History', line=dict(color='#00D4FF', width=3), fill='tozeroy', fillcolor='rgba(0,212,255,0.1)'))
@@ -927,12 +921,11 @@ elif nav == "🌍 Live Traffic Map":
         fig_t.update_layout(margin=dict(t=20,b=20,l=20,r=20), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', xaxis=dict(showgrid=False), yaxis=dict(title="Congestion %", range=[0, 100]), legend=dict(orientation="h", y=1.1, x=1))
         st.plotly_chart(fig_t, use_container_width=True)
         st.markdown("<p style='font-size:0.8rem; color:var(--text-muted); font-style:italic; text-align:center;'>📊 Historical trend is simulated based on real-time anchor data and urban traffic patterns. Live current data powered by TomTom API.</p>", unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
 
     # ── AI INSIGHT ──
     ai_text, ai_tips = get_ai_insight(st.session_state.active_city, sim_speed, sim_free, delay_sec, status_label)
     st.markdown(f"""
-    <div class='glass-card' style='border:2px solid var(--purple); background:rgba(123, 47, 255, 0.05);'>
+    <div class='glass-card' style='border:2px solid var(--purple); background:rgba(123, 47, 255, 0.05); text-align:left;'>
         <h3 style='margin:0; background:none; -webkit-text-fill-color:var(--purple);'>🤖 CityLens AI Analysis — {st.session_state.active_city}</h3>
         <p style='color:white; font-size:1.1rem; margin-top:15px;'>{ai_text}</p>
         <div style='display:flex; gap:20px; margin-top:20px;'>

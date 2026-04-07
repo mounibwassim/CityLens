@@ -40,6 +40,23 @@ The system includes:
 
 ---
 
+## 🛠️ Feature Technical Glossary
+
+### 🌍 Live Traffic Map Dashboard
+
+| Item | Technical Description |
+|---|---|
+| **🔍 Search City** | Uses `geopy (Nominatim)` to convert city names to Lat/Lng coordinates and updates the global map center. |
+| **📍 City Chips** | One-tap navigation buttons for major global hubs (London, Tokyo, etc.) with pre-set coordinates. |
+| **🔴 Auto Refresh** | Toggle state-based silent updates every 60 seconds. Uses TomTom API to refresh road segments without reloading the page. |
+| **⚖️ Comparison Mode** | Activates a dual-pane layout. Allows you to compare real-time traffic conditions of two different cities side-by-side. |
+| **🚦 Active Incidents** | Fetches data from TomTom Incident Details API. Displays delays, construction, and accidents as interactive markers. |
+| **📊 Congestion Breakdown** | A Plotly-powered Donut chart summarizing the percentage of roads in Green (Free), Orange (Slow), or Red (Congested) states. |
+| **📈 Traffic Timeline** | A high-fidelity chart showing the past 5 hours of traffic history and a 2-hour AI-driven forecast using congestion trends. |
+| **🤖 CityLens AI** | An intelligent interpretation engine that analyzes live metrics (Speed/Delay) and produces tactical recommendations. |
+
+---
+
 ## 🧠 Models Used
 
 | Model | Description |
