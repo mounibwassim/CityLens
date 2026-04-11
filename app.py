@@ -672,7 +672,7 @@ if nav == "🏠 Home Dashboard":
     </div>
     """, unsafe_allow_html=True)
     if os.path.exists('assets/smart_city_home.png'):
-        st.image('assets/smart_city_home.png', use_container_width=True)
+        st.image('assets/smart_city_home.png', use_column_width=True)
     
     if not sys_data:
         st.error("Data not found. Run python train_models.py")
@@ -964,7 +964,7 @@ elif nav == "🔮 Live Predictor":
     page_header("Live Traffic Predictor", "Run the Smart Mobility Random Forest model against live metrics to estimate realtime road conditions.")
     if os.path.exists('assets/live_predictor_bg.png'):
         st.markdown("<style>.pred-img img{border-radius:12px; box-shadow:0 0 30px rgba(0,212,255,0.2); width:100%; margin-bottom:20px;}</style>", unsafe_allow_html=True)
-        st.image('assets/live_predictor_bg.png', use_container_width=True)
+        st.image('assets/live_predictor_bg.png', use_column_width=True)
     
     if not sys_data:
         st.stop()
@@ -1103,7 +1103,7 @@ elif nav == "🔮 Live Predictor":
 elif nav == "📊 Analytics & Charts":
     page_header("Advanced Data Analytics", "Deep-dive visual analysis using Plotly across the underlying datasets.")
     if os.path.exists('assets/traffic_analytics.png'):
-        st.image('assets/traffic_analytics.png', use_container_width=True)
+        st.image('assets/traffic_analytics.png', use_column_width=True)
         st.markdown("<br>", unsafe_allow_html=True)
     
     if not sys_data:
@@ -1274,7 +1274,7 @@ elif nav == "📊 Analytics & Charts":
 elif nav == "🏆 Model Performance":
     page_header("Model Performance & Comparison", "Evaluate AI engine metrics against the un-seen test split datasets.")
     if os.path.exists('assets/model_performance_ai.png'):
-        st.image('assets/model_performance_ai.png', use_container_width=True)
+        st.image('assets/model_performance_ai.png', use_column_width=True)
         st.markdown("<br>", unsafe_allow_html=True)
     
     if not sys_data:
@@ -1417,7 +1417,7 @@ elif nav == "🏆 Model Performance":
 # ====================
 elif nav == "ℹ️ About":
     if os.path.exists('assets/about_citylens.png'):
-        st.image('assets/about_citylens.png', use_container_width=True)
+        st.image('assets/about_citylens.png', use_column_width=True)
         st.markdown("<br>", unsafe_allow_html=True)
     # Top Hero
     st.markdown("""
